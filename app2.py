@@ -191,6 +191,11 @@ def upload_file():
             'Lead Id': 'Partner Lead ID'
         }, inplace=True)
 
+        # Empty columns are read as float64; force text columns that get string values to object dtype
+        for col in ['Rating', 'Description MKtg']:
+            if col in df.columns:
+                df[col] = df[col].astype(object)
+
         if 'Country Code' not in df.columns:
             df['Country Code'] = 'CA'
 
@@ -230,7 +235,7 @@ def upload_file():
 
         if 'Event' in df.columns and 'Rating' in df.columns:
             df.loc[
-                df['Event'].astype(str).str.strip().str.lower() == 'edrawings activation',
+                df['Event'].astype(str).str.contains(r'edrawings.*activation', case=False, regex=True, na=False),
                 'Rating'
             ] = 'Cold'
 
@@ -254,8 +259,9 @@ def upload_file():
 
         if 'Event' in df.columns:
             df['eDrawing Activation'] = df['Event'].astype(str).str.contains(
-                'eDrawings Activation',
+                r'edrawings.*activation',
                 case=False,
+                regex=True,
                 na=False
             )
         else:
