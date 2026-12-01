@@ -224,8 +224,9 @@ def upload_file():
         df['Lead Source'] = df['Lead Source'].astype(str).str.strip()
 
         if 'Phone' in df.columns:
-            df['Phone'] = df['Phone'].fillna('1111111111')
-            df['Phone'] = df['Phone'].astype(str).str.replace(r'[()\s-]', '', regex=True)
+            # Keep empty phones empty (no placeholder number)
+            df['Phone'] = df['Phone'].fillna('').astype(str).str.replace(r'[()\s-]', '', regex=True)
+            df.loc[df['Phone'].str.lower().isin(['nan', 'none']), 'Phone'] = ''
 
         if 'Email' in df.columns:
             df['Email'] = df['Email'].fillna('noemail@gmail.com')
